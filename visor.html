@@ -1,10 +1,10 @@
-&lt;!doctype html&gt;
-&lt;html lang="es"&gt;
-&lt;head&gt;
-&lt;meta charset="utf-8"&gt;
-&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
-&lt;title&gt;Catálogo&lt;/title&gt;
-&lt;style&gt;
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo</title>
+<style>
   :root{--az:#0a3c9e;--naranja:#e0701c;--bg:#f4f7fc;--card:#ffffff;--txt:#172536;--muted:#64748b;--ok:#1f9d55;--no:#c23b3b}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--txt)}
@@ -34,22 +34,22 @@
   .wa{position:fixed;bottom:18px;right:18px;background:#25d366;color:#fff;border-radius:999px;padding:13px 18px;font-weight:700;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,.2);text-decoration:none}
   .vacio{text-align:center;color:var(--muted);padding:40px 0;grid-column:1/-1}
   .err{text-align:center;color:var(--no);padding:40px 16px}
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;header&gt;
-  &lt;div class="logo" id="logoBox"&gt;C&lt;/div&gt;
-  &lt;h1 id="tienda"&gt;Catálogo&lt;/h1&gt;
-  &lt;p&gt;Precios y disponibilidad actualizados&lt;/p&gt;
-&lt;/header&gt;
-&lt;div class="buscador"&gt;&lt;input id="buscar" placeholder="Buscar producto..."&gt;&lt;/div&gt;
-&lt;main&gt;
-  &lt;div class="cats" id="cats"&gt;&lt;/div&gt;
-  &lt;div class="grid" id="grid"&gt;&lt;div class="vacio"&gt;Cargando…&lt;/div&gt;&lt;/div&gt;
-&lt;/main&gt;
-&lt;a class="wa" id="btnWa" href="#" target="_blank" style="display:none"&gt;💬 Consultar&lt;/a&gt;
-&lt;footer&gt;Precios actualizados al instante · Generado por &lt;b&gt;SAINEI POS&lt;/b&gt;&lt;/footer&gt;
-&lt;script&gt;
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logoBox">C</div>
+  <h1 id="tienda">Catálogo</h1>
+  <p>Precios y disponibilidad actualizados</p>
+</header>
+<div class="buscador"><input id="buscar" placeholder="Buscar producto..."></div>
+<main>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"><div class="vacio">Cargando…</div></div>
+</main>
+<a class="wa" id="btnWa" href="#" target="_blank" style="display:none">💬 Consultar</a>
+<footer>Precios actualizados al instante · Generado por <b>SAINEI POS</b></footer>
+<script>
   var EMOJI = {
     'Fundas':'📱','Vidrios templados':'🛡️','Cargadores':'🔌','Accesorios':'🎧',
     'Almacén':'🛒','Bebidas':'🥤','Limpieza':'🧽'
@@ -82,7 +82,7 @@
     var cats = ['Todos'].concat(Array.from(new Set(state.items.map(function(p){return p.cat || 'Otros';}))).sort());
     var catsEl = document.getElementById('cats');
     catsEl.innerHTML = cats.map(function(c){
-      return '&lt;span class="'+(c===state.cat?'on':'')+'" data-c="'+c.replace(/"/g,'&amp;quot;')+'"&gt;'+c+'&lt;/span&gt;';
+      return '<span class="'+(c===state.cat?'on':'')+'" data-c="'+c.replace(/"/g,'&quot;')+'">'+c+'</span>';
     }).join('');
     Array.from(catsEl.children).forEach(function(span){
       span.onclick = function(){ state.cat = span.getAttribute('data-c'); render(); };
@@ -97,19 +97,19 @@
 
     var grid = document.getElementById('grid');
     if (!items.length){
-      grid.innerHTML = '&lt;div class="vacio"&gt;No se encontraron productos.&lt;/div&gt;';
+      grid.innerHTML = '<div class="vacio">No se encontraron productos.</div>';
       return;
     }
     grid.innerHTML = items.map(function(p){
       var prev = prevById[p.id];
-      var changed = prev &amp;&amp; (prev.price !== p.price || prev.disp !== p.disp);
-      var ph = p.image ? '&lt;img src="'+String(p.image).replace(/"/g,'&amp;quot;')+'" alt=""&gt;' : emojiFor(p.cat);
-      return '&lt;div class="card'+(changed?' updated':'')+'" data-id="'+p.id+'"&gt;'
-        + '&lt;div class="ph"&gt;'+ph+'&lt;/div&gt;'
-        + '&lt;div class="nombre"&gt;&lt;/div&gt;'
-        + '&lt;div class="precio"&gt;&lt;/div&gt;'
-        + '&lt;span class="stock '+(p.disp?'si':'no')+'"&gt;'+(p.disp?'● Disponible':'● Agotado')+'&lt;/span&gt;'
-        + '&lt;/div&gt;';
+      var changed = prev && (prev.price !== p.price || prev.disp !== p.disp);
+      var ph = p.image ? '<img src="'+String(p.image).replace(/"/g,'&quot;')+'" alt="">' : emojiFor(p.cat);
+      return '<div class="card'+(changed?' updated':'')+'" data-id="'+p.id+'">'
+        + '<div class="ph">'+ph+'</div>'
+        + '<div class="nombre"></div>'
+        + '<div class="precio"></div>'
+        + '<span class="stock '+(p.disp?'si':'no')+'">'+(p.disp?'● Disponible':'● Agotado')+'</span>'
+        + '</div>';
     }).join('');
     Array.from(grid.children).forEach(function(card, i){
       var p = items[i];
@@ -120,7 +120,7 @@
 
   function refresh(){
     if (!API){
-      document.getElementById('grid').innerHTML = '&lt;div class="err"&gt;Link de catálogo incompleto.&lt;/div&gt;';
+      document.getElementById('grid').innerHTML = '<div class="err">Link de catálogo incompleto.</div>';
       return;
     }
     fetch(API, { cache: 'no-store' }).then(function(r){
@@ -133,7 +133,7 @@
       state.items = data.items || [];
       document.getElementById('tienda').textContent = data.shopName || 'Catálogo';
       var logoBox = document.getElementById('logoBox');
-      if (data.logoUrl){ logoBox.innerHTML = '&lt;img src="'+String(data.logoUrl).replace(/"/g,'&amp;quot;')+'" alt="logo"&gt;'; }
+      if (data.logoUrl){ logoBox.innerHTML = '<img src="'+String(data.logoUrl).replace(/"/g,'&quot;')+'" alt="logo">'; }
       else { logoBox.textContent = (data.shopName||'C').slice(0,2).toUpperCase(); }
       var wa = waPhone(data.shopPhone);
       var btnWa = document.getElementById('btnWa');
@@ -142,7 +142,7 @@
       render();
     }).catch(function(e){
       console.error('catalogo: error al cargar', e);
-      document.getElementById('grid').innerHTML = '&lt;div class="err"&gt;Todavía no hay datos de este catálogo. Probá de nuevo en unos minutos.&lt;/div&gt;';
+      document.getElementById('grid').innerHTML = '<div class="err">Todavía no hay datos de este catálogo. Probá de nuevo en unos minutos.</div>';
     });
   }
 
@@ -152,6 +152,6 @@
 
   refresh();
   setInterval(refresh, 15000);
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
+</script>
+</body>
+</html>
