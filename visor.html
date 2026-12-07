@@ -47,6 +47,11 @@
   .lightbox .lbinfo{margin-top:16px;text-align:center;color:#fff}
   .lightbox .lbinfo .n{font-weight:700;font-size:16px}
   .lightbox .lbinfo .p{font-weight:800;color:#8ec4ff;font-size:17px;margin-top:4px}
+  .lbarrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;user-select:none}
+  .lbarrow.l{left:6px}.lbarrow.r{right:6px}
+  .lbdots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+  .lbdots span{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.35)}
+  .lbdots span.on{background:#fff}
   .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#172536;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;max-width:80vw;text-align:center}
   .toast.on{opacity:1}
 </style>
@@ -67,7 +72,10 @@
 <footer>Precios actualizados al instante · Generado por <b>SAINEI POS</b></footer>
 <div class="lightbox" id="lightbox">
   <div class="lbx" id="lbClose">✕</div>
+  <div class="lbarrow l" id="lbPrev" style="display:none">‹</div>
+  <div class="lbarrow r" id="lbNext" style="display:none">›</div>
   <div id="lbMedia"></div>
+  <div class="lbdots" id="lbDots"></div>
   <div class="lbinfo"><div class="n" id="lbNombre"></div><div class="p" id="lbPrecio"></div></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -109,17 +117,55 @@
 
   function money(p){ return 'Gs. ' + Number(p.price).toLocaleString('es-PY'); }
 
-  function openLightbox(p){
+  var lbImages = [], lbIdx = 0;
+  function lbRenderMedia(){
     var media = document.getElementById('lbMedia');
-    media.innerHTML = p.image ? '<img src="'+String(p.image).replace(/"/g,'&quot;')+'" alt="">' : '<div class="lbemoji">'+emojiFor(p.cat)+'</div>';
+    var src = lbImages[lbIdx];
+    media.innerHTML = src ? '<img src="'+String(src).replace(/"/g,'&quot;')+'" alt="">' : '<div class="lbemoji">'+emojiFor(lbCat)+'</div>';
+    var dots = document.getElementById('lbDots');
+    if (lbImages.length > 1){
+      dots.innerHTML = lbImages.map(function(_, i){ return '<span class="'+(i===lbIdx?'on':'')+'"></span>'; }).join('');
+      document.getElementById('lbPrev').style.display = '';
+      document.getElementById('lbNext').style.display = '';
+    } else {
+      dots.innerHTML = '';
+      document.getElementById('lbPrev').style.display = 'none';
+      document.getElementById('lbNext').style.display = 'none';
+    }
+  }
+  function lbGo(delta){
+    if (!lbImages.length) return;
+    lbIdx = (lbIdx + delta + lbImages.length) % lbImages.length;
+    lbRenderMedia();
+  }
+  var lbCat = '';
+  function openLightbox(p){
+    lbImages = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+    lbIdx = 0; lbCat = p.cat;
+    lbRenderMedia();
     document.getElementById('lbNombre').textContent = p.name;
     document.getElementById('lbPrecio').textContent = money(p);
     document.getElementById('lightbox').classList.add('on');
   }
   function closeLightbox(){ document.getElementById('lightbox').classList.remove('on'); }
   document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  document.getElementById('lbPrev').addEventListener('click', function(e){ e.stopPropagation(); lbGo(-1); });
+  document.getElementById('lbNext').addEventListener('click', function(e){ e.stopPropagation(); lbGo(1); });
   document.getElementById('lightbox').addEventListener('click', function(e){ if (e.target.id === 'lightbox') closeLightbox(); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeLightbox(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') lbGo(-1);
+    else if (e.key === 'ArrowRight') lbGo(1);
+  });
+  (function(){
+    var box = document.getElementById('lightbox'), sx = null;
+    box.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', function(e){
+      if (sx == null) return;
+      var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) lbGo(dx > 0 ? -1 : 1);
+    }, { passive: true });
+  })();
 
   async function shareProduct(p){
     var caption = p.name + ' · ' + money(p) + (state.shopName ? ' · ' + state.shopName : '');
